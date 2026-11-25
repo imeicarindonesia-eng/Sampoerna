@@ -1,4 +1,4 @@
-<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id" class="notranslate" translate="no">
 <head>
     <meta charset="UTF-8">
@@ -116,7 +116,7 @@
         <header class="bg-[#1e293b] border border-[#334155] rounded-2xl p-6 text-center shadow-xl">
             <div class="text-4xl mb-2">🚗</div>
             <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-wide">Data Kendaraan -- Impor, Simpan Permanen & Sync</h1>
-            <p class="text-xs sm:text-sm text-slate-400 mt-1">Impor XLSX, CSV, PDF & JPG → Tersimpan Permanen di Aplikasi → Edit Kapan Saja & Sync <span class="text-emerald-400 font-mono font-bold">pencarian</span></p>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">Impor XLSX, CSV, PDF & JPG → Auto-Deteksi Merek & APM Indonesia → Edit & Sync <span class="text-emerald-400 font-mono font-bold">pencarian</span></p>
         </header>
 
         <!-- 🔥 PENGATURAN FIREBASE -->
@@ -192,7 +192,7 @@
             </div>
 
             <div id="modelJsonContainer" class="space-y-1">
-                <p class="text-[11px] text-slate-400">Semua berkas (XLSX, CSV, PDF, Gambar) otomatis dipetakan ke 23 atribut standar beserta kunci <span class="text-emerald-400 font-mono">nopol</span> (tanpa spasi) dan tersimpan permanen di memori aplikasi:</p>
+                <p class="text-[11px] text-slate-400">Semua berkas otomatis dipetakan ke 23 atribut standar beserta kunci <span class="text-emerald-400 font-mono">nopol</span> (tanpa spasi), auto-deteksi <span class="text-amber-300 font-mono">merk</span> / <span class="text-amber-300 font-mono">tipe</span>, dan pengisian otomatis <span class="text-amber-300 font-mono">apm</span> resmi Indonesia:</p>
                 <textarea id="modelJsonText" readonly class="w-full h-56 bg-[#090d16] border border-[#1e293b] rounded-xl p-3 font-mono text-xs text-emerald-400 focus:outline-none resize-none scrollbar-thin leading-relaxed"></textarea>
             </div>
         </div>
@@ -239,7 +239,7 @@
             <p class="text-xs sm:text-sm text-slate-400 mt-1">
                 Format Didukung: <span class="text-emerald-400 font-semibold">.XLSX, .XLS, .CSV, .PDF, .JPG, .PNG</span>
             </p>
-            <p class="text-[11px] text-slate-500 mt-2">Otomatis tersimpan permanen di aplikasi • Tidak hilang saat aplikasi ditutup/dibuka kembali</p>
+            <p class="text-[11px] text-slate-500 mt-2">Otomatis mengenali Merek, Tipe & APM Resmi Indonesia • Tersimpan permanen di aplikasi</p>
             <input type="file" id="fileInput" accept=".xlsx,.xls,.csv,.pdf,.jpg,.jpeg,.png,.webp" class="hidden" multiple>
         </div>
 
@@ -277,7 +277,7 @@
                 <button onclick="clearLog()" class="text-[10px] text-slate-500 hover:text-slate-300">Bersihkan Log</button>
             </div>
             <div id="logConsole" class="space-y-1 max-h-44 overflow-y-auto font-mono text-[11px] leading-relaxed">
-                <p class="log-info">[System] Menginisialisasi penyimpanan permanen aplikasi (IndexedDB)...</p>
+                <p class="log-info">[System] Menginisialisasi penyimpanan permanen aplikasi (IndexedDB) & Katalog APM Indonesia...</p>
             </div>
         </div>
 
@@ -362,7 +362,7 @@
             <!-- Preview JSON Box -->
             <div class="space-y-2 pt-2">
                 <div class="flex justify-between items-center text-xs">
-                    <label class="text-slate-300 font-semibold font-mono">Preview Sample JSON (2 Sampel Pertama -- File Unduhan Berisi 100% Total Data):</label>
+                    <label class="text-slate-300 font-semibold font-mono">Preview Sample JSON (2 Sampel Pertama — File Unduhan Berisi 100% Total Data):</label>
                     <button onclick="salinJsonKeClipboard()" class="text-emerald-400 hover:text-emerald-300 font-mono font-semibold flex items-center gap-1">
                         <span>📋</span> Salin Preview
                     </button>
@@ -437,7 +437,7 @@
                             <th class="p-3 w-12">No</th>
                             <th class="p-3">Plat Nomor</th>
                             <th class="p-3">Nama Pemilik / KTP</th>
-                            <th class="p-3">Kendaraan (Merk / Tipe)</th>
+                            <th class="p-3">Kendaraan & APM</th>
                             <th class="p-3">No Rangka / Mesin</th>
                             <th class="p-3">Asal File di Aplikasi</th>
                             <th class="p-3 text-right">Aksi (Cek / Edit / Hapus)</th>
@@ -486,10 +486,15 @@
             <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs flex-1">
                 <div class="flex flex-wrap items-center justify-between gap-2 bg-[#0f172a] p-3 rounded-xl border border-slate-800">
                     <span id="editModalSourceBadge" class="text-[11px] font-mono text-indigo-300">Asal File: -</span>
-                    <label class="inline-flex items-center gap-2 cursor-pointer text-slate-300 font-semibold">
-                        <input type="checkbox" id="editAutoUppercase" checked class="w-4 h-4 rounded accent-emerald-500">
-                        <span>Otomatis Huruf Kapital (Standar Baku)</span>
-                    </label>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button type="button" onclick="autoDeteksiMerkDanApmDiModal()" class="bg-amber-600/90 hover:bg-amber-500 text-white px-3 py-1 rounded-lg font-bold text-[11px] transition-all flex items-center gap-1">
+                            <span>🪄</span> Auto-Isi Merek & APM
+                        </button>
+                        <label class="inline-flex items-center gap-2 cursor-pointer text-slate-300 font-semibold">
+                            <input type="checkbox" id="editAutoUppercase" checked class="w-4 h-4 rounded accent-emerald-500">
+                            <span>Huruf Kapital</span>
+                        </label>
+                    </div>
                 </div>
 
                 <!-- Grid 23 Field -->
@@ -561,18 +566,254 @@
         let editingDataIndex = -1;
         let pendingDeletePayload = null;
 
-        // Daftar Merek Pabrikan Kendaraan (Untuk auto-deteksi & auto-koreksi kolom MEREK/TYPE)
+        // =========================================================================
+        // 🏭 KATALOG RESMI MEREK, MODEL/TIPE & APM PEMEGANG MEREK DI INDONESIA
+        // =========================================================================
         const BRAND_KENDARAAN_SET = new Set([
-            'TOYOTA', 'HONDA', 'SUZUKI', 'MITSUBISHI', 'DAIHATSU', 'NISSAN', 'MAZDA',
+            'TOYOTA', 'HONDA', 'SUZUKI', 'MITSUBISHI', 'MITSUBISHIFUSO', 'DAIHATSU', 'NISSAN', 'MAZDA',
             'KIA', 'HYUNDAI', 'WULING', 'ISUZU', 'HINO', 'MERCEDES', 'MERCEDESBENZ',
             'BMW', 'LEXUS', 'FORD', 'CHEVROLET', 'DATSUN', 'YAMAHA', 'KAWASAKI',
             'VESPA', 'PIAGGIO', 'SUBARU', 'VOLKSWAGEN', 'VW', 'AUDI', 'PEUGEOT',
-            'RENAULT', 'CHERY', 'DFSK', 'MG', 'BYD', 'NETA', 'OMODA', 'JEEP', 'MINI',
-            'VOLVO', 'TATA', 'FUSO', 'UDTRUCKS', 'SCANIA', 'MAN'
+            'RENAULT', 'CHERY', 'DFSK', 'SERES', 'MG', 'BYD', 'NETA', 'OMODA', 'JEEP', 'MINI',
+            'VOLVO', 'TATA', 'FUSO', 'UDTRUCKS', 'SCANIA', 'MAN', 'ROYALENFIELD', 'BENELLI', 'VIAR'
         ]);
 
+        const APM_BY_BRAND_INDONESIA = {
+            'TOYOTA': 'PT TOYOTA ASTRA MOTOR',
+            'HONDA': 'PT HONDA PROSPECT MOTOR',
+            'HONDA_MOTOR': 'PT ASTRA HONDA MOTOR',
+            'DAIHATSU': 'PT ASTRA DAIHATSU MOTOR',
+            'SUZUKI': 'PT SUZUKI INDOMOBIL SALES',
+            'MITSUBISHI': 'PT MITSUBISHI MOTORS KRAMA YUDHA SALES INDONESIA',
+            'MITSUBISHI FUSO': 'PT KRAMA YUDHA TIGA BERLIAN MOTORS',
+            'MITSUBISHIFUSO': 'PT KRAMA YUDHA TIGA BERLIAN MOTORS',
+            'FUSO': 'PT KRAMA YUDHA TIGA BERLIAN MOTORS',
+            'YAMAHA': 'PT YAMAHA INDONESIA MOTOR MANUFACTURING',
+            'KAWASAKI': 'PT KAWASAKI MOTOR INDONESIA',
+            'NISSAN': 'PT NISSAN MOTOR DISTRIBUTOR INDONESIA',
+            'HYUNDAI': 'PT HYUNDAI MOTORS INDONESIA',
+            'WULING': 'PT SGMW MOTOR INDONESIA',
+            'ISUZU': 'PT ISUZU ASTRA MOTOR INDONESIA',
+            'HINO': 'PT HINO MOTORS SALES INDONESIA',
+            'MAZDA': 'PT EUROKARS MOTOR INDONESIA',
+            'KIA': 'PT KRETA INDO ARTHA',
+            'MERCEDES': 'PT MERCEDES-BENZ DISTRIBUTION INDONESIA',
+            'MERCEDESBENZ': 'PT MERCEDES-BENZ DISTRIBUTION INDONESIA',
+            'MERCEDES-BENZ': 'PT MERCEDES-BENZ DISTRIBUTION INDONESIA',
+            'BMW': 'PT BMW INDONESIA',
+            'BYD': 'PT BYD MOTOR INDONESIA',
+            'CHERY': 'PT CHERY SALES INDONESIA',
+            'OMODA': 'PT CHERY SALES INDONESIA',
+            'DFSK': 'PT SOKONINDO AUTOMOBILE',
+            'SERES': 'PT SOKONINDO AUTOMOBILE',
+            'MG': 'PT SAIC MOTOR INDONESIA',
+            'VESPA': 'PT PIAGGIO INDONESIA',
+            'PIAGGIO': 'PT PIAGGIO INDONESIA',
+            'DATSUN': 'PT NISSAN MOTOR INDONESIA',
+            'FORD': 'PT RMA INDONESIA',
+            'CHEVROLET': 'PT GENERAL MOTORS INDONESIA',
+            'LEXUS': 'PT TOYOTA ASTRA MOTOR',
+            'MINI': 'PT BMW INDONESIA',
+            'PEUGEOT': 'PT ASTRA INTERNATIONAL TBK - PEUGEOT',
+            'VOLKSWAGEN': 'PT GARUDA MATARAM MOTOR',
+            'VW': 'PT GARUDA MATARAM MOTOR',
+            'AUDI': 'PT GARUDA MATARAM MOTOR',
+            'SUBARU': 'PT PLAZA AUTO MEGA',
+            'VOLVO': 'PT LEADING VISION AUTOMOTIF',
+            'UDTRUCKS': 'PT UD ASTRA MOTOR INDONESIA',
+            'UD TRUCKS': 'PT UD ASTRA MOTOR INDONESIA',
+            'TATA': 'PT TATA MOTORS DISTRIBUSI INDONESIA',
+            'NETA': 'PT NETA AUTO INDONESIA',
+            'JEEP': 'PT DAS INDONESIA MOTOR',
+            'RENAULT': 'PT MAXINDO RENAULT INDONESIA',
+            'BENELLI': 'PT BENELLI MOTOR INDONESIA',
+            'VIAR': 'PT TRIANGLE MOTORINDO'
+        };
+
+        const KATALOG_MODEL_APM_INDONESIA = [
+            // HONDA MOTOR (PT ASTRA HONDA MOTOR)
+            { merk: 'HONDA', apm: 'PT ASTRA HONDA MOTOR', kategori: 'MOTOR', keywords: ['BEAT', 'VARIO', 'SCOOPY', 'PCX', 'ADV150', 'ADV160', 'ADV 150', 'ADV 160', 'GENIO', 'STYLO', 'SUPRA', 'REVO', 'BLADE', 'SONIC', 'CB150', 'CB 150', 'CBR', 'CRF', 'VERZA', 'MEGAPRO', 'MEGA PRO', 'TIGER', 'GL PRO', 'GLPRO', 'ASTREA', 'LEGENDA', 'KARISMA', 'SPACY', 'CS1', 'FORZA', 'MONKEY', 'CT125', 'EM1'] },
+            // HONDA MOBIL (PT HONDA PROSPECT MOTOR)
+            { merk: 'HONDA', apm: 'PT HONDA PROSPECT MOTOR', kategori: 'MOBIL', keywords: ['BRIO', 'SATYA', 'JAZZ', 'HR-V', 'HRV', 'CR-V', 'CRV', 'BR-V', 'BRV', 'WR-V', 'WRV', 'MOBILIO', 'FREED', 'CIVIC', 'CITY', 'ACCORD', 'ODYSSEY', 'CR-Z', 'CRZ', 'STREAM', 'ELYSION', 'STEPWGN', 'E:N1'] },
+            // TOYOTA (PT TOYOTA ASTRA MOTOR)
+            { merk: 'TOYOTA', apm: 'PT TOYOTA ASTRA MOTOR', kategori: 'MOBIL', keywords: ['AVANZA', 'VELOZ', 'INNOVA', 'ZENIX', 'KIJANG', 'FORTUNER', 'AGYA', 'CALYA', 'RUSH', 'YARIS', 'RAIZE', 'ALPHARD', 'VELLFIRE', 'VOXY', 'SIENTA', 'CAMRY', 'COROLLA', 'ALTIS', 'VIOS', 'HILUX', 'HIACE', 'DYNA', 'LAND CRUISER', 'LANDCRUISER', 'PRADO', 'C-HR', 'CHR', 'BZ4X', 'NAV1', 'ETIOS', 'SOLUNA', 'STARLET', 'LIMO', 'HARRIER'] },
+            // DAIHATSU (PT ASTRA DAIHATSU MOTOR)
+            { merk: 'DAIHATSU', apm: 'PT ASTRA DAIHATSU MOTOR', kategori: 'MOBIL', keywords: ['XENIA', 'TERIOS', 'AYLA', 'SIGRA', 'GRAN MAX', 'GRAND MAX', 'GRANMAX', 'GRANDMAX', 'LUXIO', 'SIRION', 'ROCKY', 'TARUNA', 'FEROZA', 'TAFT', 'ZEBRA', 'ESPASS', 'CHARADE', 'CLASSY', 'CERIA', 'HIMAX', 'HI-MAX'] },
+            // SUZUKI MOBIL & MOTOR (PT SUZUKI INDOMOBIL SALES)
+            { merk: 'SUZUKI', apm: 'PT SUZUKI INDOMOBIL SALES', kategori: 'MOBIL_MOTOR', keywords: ['ERTIGA', 'XL7', 'XL-7', 'IGNIS', 'BALENO', 'SWIFT', 'KARIMUN', 'WAGON R', 'APV', 'CARRY', 'FUTURA', 'SX4', 'S-CROSS', 'SCROSS', 'GRAND VITARA', 'VITARA', 'JIMNY', 'KATANA', 'ESCUDO', 'SIDEKICK', 'AERIO', 'SPLASH', 'CELERIO', 'CIAZ', 'S-PRESSO', 'SPRESSO', 'SATRIA', 'GSX', 'NEX', 'ADDRESS', 'SPIN', 'SKYDRIVE', 'SKYWAVE', 'THUNDER', 'SHOGUN', 'SMASH', 'BURGMAN', 'AVENIS', 'V-STROM', 'GIXXER'] },
+            // MITSUBISHI FUSO / TRUK (PT KRAMA YUDHA TIGA BERLIAN MOTORS)
+            { merk: 'MITSUBISHI FUSO', apm: 'PT KRAMA YUDHA TIGA BERLIAN MOTORS', kategori: 'TRUK', keywords: ['FUSO', 'CANTER', 'COLT DIESEL', 'FIGHTER', 'RAGASA'] },
+            // MITSUBISHI MOTORS (PT MITSUBISHI MOTORS KRAMA YUDHA SALES INDONESIA)
+            { merk: 'MITSUBISHI', apm: 'PT MITSUBISHI MOTORS KRAMA YUDHA SALES INDONESIA', kategori: 'MOBIL', keywords: ['XPANDER', 'PAJERO', 'OUTLANDER', 'MIRAGE', 'ECLIPSE CROSS', 'TRITON', 'STRADA', 'L300', 'L-300', 'T120SS', 'KUDA', 'GRANDIS', 'GALANT', 'LANCER', 'MAVEN', 'DELICA', 'XFORCE', 'X-FORCE'] },
+            // YAMAHA (PT YAMAHA INDONESIA MOTOR MANUFACTURING)
+            { merk: 'YAMAHA', apm: 'PT YAMAHA INDONESIA MOTOR MANUFACTURING', kategori: 'MOTOR', keywords: ['NMAX', 'N-MAX', 'AEROX', 'LEXI', 'XMAX', 'X-MAX', 'FREEGO', 'FAZZIO', 'FILANO', 'MIO', 'SOUL GT', 'FINO', 'XRIDE', 'X-RIDE', 'GEAR 125', 'VIXION', 'V-IXION', 'YZF', 'R15', 'R25', 'MT-15', 'MT15', 'MT-25', 'MT25', 'XSR', 'WR155', 'WR 155', 'BYSON', 'SCORPIO', 'JUPITER', 'VEGA', 'MX KING', 'F1ZR', 'RX KING', 'RX-KING', 'RXKING'] },
+            // KAWASAKI (PT KAWASAKI MOTOR INDONESIA)
+            { merk: 'KAWASAKI', apm: 'PT KAWASAKI MOTOR INDONESIA', kategori: 'MOTOR', keywords: ['NINJA', 'KLX', 'D-TRACKER', 'DTRACKER', 'W175', 'VERSYS', 'Z250', 'Z900', 'VULCAN', 'KAZE', 'BLITZ', 'ATHLETE', 'ZX-25R', 'ZX25R', 'ZX-10R'] },
+            // NISSAN (PT NISSAN MOTOR DISTRIBUTOR INDONESIA)
+            { merk: 'NISSAN', apm: 'PT NISSAN MOTOR DISTRIBUTOR INDONESIA', kategori: 'MOBIL', keywords: ['LIVINA', 'MARCH', 'JUKE', 'X-TRAIL', 'XTRAIL', 'SERENA', 'EVALIA', 'TERRA', 'NAVARA', 'KICKS', 'MAGNITE', 'LEAF', 'ELGRAND', 'TEANA', 'LATIO', 'TERRANO'] },
+            // HYUNDAI (PT HYUNDAI MOTORS INDONESIA)
+            { merk: 'HYUNDAI', apm: 'PT HYUNDAI MOTORS INDONESIA', kategori: 'MOBIL', keywords: ['CRETA', 'STARGAZER', 'IONIQ', 'PALISADE', 'SANTA FE', 'SANTAFE', 'TUCSON', 'KONA', 'STARIA', 'AVEGA', 'I10', 'I20', 'GETZ', 'ACCENT', 'ATOZ', 'TRAJET', 'H-1'] },
+            // WULING (PT SGMW MOTOR INDONESIA)
+            { merk: 'WULING', apm: 'PT SGMW MOTOR INDONESIA', kategori: 'MOBIL', keywords: ['CONFERO', 'CORTEZ', 'ALMAZ', 'ALVEZ', 'AIR EV', 'AIREX', 'BINGUO', 'CLOUD EV', 'FORMO'] },
+            // ISUZU (PT ISUZU ASTRA MOTOR INDONESIA)
+            { merk: 'ISUZU', apm: 'PT ISUZU ASTRA MOTOR INDONESIA', kategori: 'MOBIL', keywords: ['PANTHER', 'MU-X', 'MUX', 'D-MAX', 'DMAX', 'ELF', 'GIGA', 'TRAGA', 'BISON'] },
+            // HINO (PT HINO MOTORS SALES INDONESIA)
+            { merk: 'HINO', apm: 'PT HINO MOTORS SALES INDONESIA', kategori: 'TRUK', keywords: ['DUTRO', 'HINO RANGER', 'PROFIA'] },
+            // MAZDA (PT EUROKARS MOTOR INDONESIA)
+            { merk: 'MAZDA', apm: 'PT EUROKARS MOTOR INDONESIA', kategori: 'MOBIL', keywords: ['MAZDA2', 'MAZDA 2', 'MAZDA3', 'MAZDA 3', 'MAZDA6', 'MAZDA 6', 'CX-3', 'CX3', 'CX-30', 'CX30', 'CX-5', 'CX5', 'CX-8', 'CX8', 'CX-9', 'CX9', 'BIANTE', 'BT-50', 'BT50', 'RX-8', 'RX8'] },
+            // KIA (PT KRETA INDO ARTHA)
+            { merk: 'KIA', apm: 'PT KRETA INDO ARTHA', kategori: 'MOBIL', keywords: ['PICANTO', 'SONET', 'SELTOS', 'CARENS', 'CARNIVAL', 'SEDONA', 'SPORTAGE', 'SORENTO', 'EV6', 'EV9', 'TRAVELLO'] },
+            // MERCEDES-BENZ (PT MERCEDES-BENZ DISTRIBUTION INDONESIA)
+            { merk: 'MERCEDES-BENZ', apm: 'PT MERCEDES-BENZ DISTRIBUTION INDONESIA', kategori: 'MOBIL', keywords: ['C200', 'C250', 'C300', 'E200', 'E250', 'E300', 'S400', 'S450', 'GLA200', 'GLB200', 'GLC200', 'GLC300', 'GLE400', 'GLE450', 'GLS450', 'A200', 'CLA200', 'AXOR', 'ACTROS'] },
+            // BMW (PT BMW INDONESIA)
+            { merk: 'BMW', apm: 'PT BMW INDONESIA', kategori: 'MOBIL', keywords: ['320I', '330I', '520I', '530I', '730LI', '740LI', 'X1 SDRIVE', 'X3 XDRIVE', 'X5 XDRIVE', 'X7 XDRIVE', 'Z4', 'M3', 'M4'] },
+            // BYD (PT BYD MOTOR INDONESIA)
+            { merk: 'BYD', apm: 'PT BYD MOTOR INDONESIA', kategori: 'MOBIL', keywords: ['ATTO 3', 'ATTO3', 'DOLPHIN', 'SEAL', 'DENZA'] },
+            // CHERY (PT CHERY SALES INDONESIA)
+            { merk: 'CHERY', apm: 'PT CHERY SALES INDONESIA', kategori: 'MOBIL', keywords: ['OMODA', 'TIGGO'] },
+            // DFSK / SERES (PT SOKONINDO AUTOMOBILE)
+            { merk: 'DFSK', apm: 'PT SOKONINDO AUTOMOBILE', kategori: 'MOBIL', keywords: ['GLORY 560', 'GLORY 580', 'GLORY I-AUTO', 'SUPER CAB', 'GELORA', 'SERES E1'] },
+            // MG (PT SAIC MOTOR INDONESIA)
+            { merk: 'MG', apm: 'PT SAIC MOTOR INDONESIA', kategori: 'MOBIL', keywords: ['MG ZS', 'MG HS', 'MG 4', 'MG4', 'MG 5', 'MG5'] },
+            // VESPA / PIAGGIO (PT PIAGGIO INDONESIA)
+            { merk: 'VESPA', apm: 'PT PIAGGIO INDONESIA', kategori: 'MOTOR', keywords: ['VESPA', 'PRIMAVERA', 'SPRINT', 'LX 125', 'LX125', 'GTS 150', 'GTS 300', 'PIAGGIO', 'APRILIA'] },
+            // DATSUN (PT NISSAN MOTOR INDONESIA)
+            { merk: 'DATSUN', apm: 'PT NISSAN MOTOR INDONESIA', kategori: 'MOBIL', keywords: ['DATSUN', 'GO PANCA', 'GO+ PANCA'] },
+            // FORD (PT RMA INDONESIA)
+            { merk: 'FORD', apm: 'PT RMA INDONESIA', kategori: 'MOBIL', keywords: ['FIESTA', 'ECOSPORT', 'FOCUS', 'EVEREST', 'FORD RANGER', 'ESCAPE'] },
+            // CHEVROLET (PT GENERAL MOTORS INDONESIA)
+            { merk: 'CHEVROLET', apm: 'PT GENERAL MOTORS INDONESIA', kategori: 'MOBIL', keywords: ['CAPTIVA', 'TRAX', 'ORLANDO', 'COLORADO', 'TRAILBLAZER', 'AVEO'] },
+            // LEXUS (PT TOYOTA ASTRA MOTOR)
+            { merk: 'LEXUS', apm: 'PT TOYOTA ASTRA MOTOR', kategori: 'MOBIL', keywords: ['RX270', 'RX300', 'RX350', 'NX200', 'NX300', 'ES250', 'ES300', 'LX570', 'LX600', 'LM350', 'UX200'] },
+            // MINI (PT BMW INDONESIA)
+            { merk: 'MINI', apm: 'PT BMW INDONESIA', kategori: 'MOBIL', keywords: ['MINI COOPER', 'COUNTRYMAN', 'CLUBMAN'] },
+            // PEUGEOT (PT ASTRA INTERNATIONAL TBK - PEUGEOT)
+            { merk: 'PEUGEOT', apm: 'PT ASTRA INTERNATIONAL TBK - PEUGEOT', kategori: 'MOBIL', keywords: ['PEUGEOT', '3008', '5008', '2008'] },
+            // VOLKSWAGEN (PT GARUDA MATARAM MOTOR)
+            { merk: 'VOLKSWAGEN', apm: 'PT GARUDA MATARAM MOTOR', kategori: 'MOBIL', keywords: ['TIGUAN', 'SCIROCCO', 'CARAVELLE', 'TRANSPORTER'] },
+            // SUBARU (PT PLAZA AUTO MEGA)
+            { merk: 'SUBARU', apm: 'PT PLAZA AUTO MEGA', kategori: 'MOBIL', keywords: ['FORESTER', 'CROSSTREK', 'OUTBACK', 'WRX', 'BRZ'] },
+            // UD TRUCKS (PT UD ASTRA MOTOR INDONESIA)
+            { merk: 'UD TRUCKS', apm: 'PT UD ASTRA MOTOR INDONESIA', kategori: 'TRUK', keywords: ['QUESTER', 'KUZON'] },
+            // TATA (PT TATA MOTORS DISTRIBUSI INDONESIA)
+            { merk: 'TATA', apm: 'PT TATA MOTORS DISTRIBUSI INDONESIA', kategori: 'TRUK', keywords: ['ACE EX2', 'SUPER ACE', 'XENON'] }
+        ];
+
+        const KATEGORI_JENIS_KENDARAAN_RE = /^(SCOOTERMATIC|SCOOTER|MATIC|CUB|BEBEK|SPORT|TRAIL|MINIBUS|MICROBUS|SEDAN|JEEP|SUV|MPV|HATCHBACK|CITY\s*CAR|PICK\s*UP|PICKUP|TRUCK|TRUK|LIGHT\s*TRUCK|BOX|BLIND\s*VAN|BUS|SEPEDA\s*MOTOR|MOBIL\s*PENUMPANG|MOBIL\s*BARANG)$/i;
+
+        function cariKatalogModel(teksModel) {
+            if (!teksModel) return null;
+            const upper = String(teksModel).toUpperCase().trim();
+            if (!upper) return null;
+
+            for (const entry of KATALOG_MODEL_APM_INDONESIA) {
+                for (const kw of entry.keywords) {
+                    const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                    const re = new RegExp(`(?:^|[^A-Z0-9])${escaped}(?:$|[^A-Z0-9])`, 'i');
+                    if (re.test(upper)) {
+                        return entry;
+                    }
+                }
+            }
+            return null;
+        }
+
+        function normalisasiNamaMerek(rawBrand) {
+            if (!rawBrand) return '';
+            const up = String(rawBrand).trim().toUpperCase();
+            const compact = up.replace(/[^A-Z0-9]/g, '');
+            if (compact === 'MERCEDES' || compact === 'MERCEDESBENZ' || compact === 'MERCY') return 'MERCEDES-BENZ';
+            if (compact === 'VW') return 'VOLKSWAGEN';
+            if (compact === 'UDTRUCKS') return 'UD TRUCKS';
+            if (compact === 'MITSUBISHIFUSO') return 'MITSUBISHI FUSO';
+            return up;
+        }
+
+        function deteksiMerekTipeDanApm(merkRaw, tipeRaw, apmRaw, isiSilinderRaw = '') {
+            let merk = String(merkRaw || '').trim().toUpperCase();
+            let tipe = String(tipeRaw || '').trim().toUpperCase();
+            let apm = String(apmRaw || '').trim().toUpperCase();
+            if (apm === '-' || apm === '0' || apm === 'NULL') apm = '';
+
+            const cleanBrandKey = (val) => String(val || '').replace(/[^A-Z0-9]/g, '');
+            const isMerkBrand = BRAND_KENDARAAN_SET.has(cleanBrandKey(merk));
+            const isTipeBrand = BRAND_KENDARAAN_SET.has(cleanBrandKey(tipe));
+
+            // 1. Jika posisi MEREK dan TYPE tertukar (misal MEREK="BRIO SATYA...", TYPE="HONDA")
+            if (isTipeBrand && !isMerkBrand && merk) {
+                const tmp = merk;
+                merk = tipe;
+                tipe = tmp;
+            }
+
+            // 2. Jika kolom MEREK berisi model kendaraan (misal MEREK="SCOOPY SPORTY", TYPE="SCOOTERMATIC" atau TYPE kosong)
+            if (!BRAND_KENDARAAN_SET.has(cleanBrandKey(merk)) && merk) {
+                const matchFromMerk = cariKatalogModel(merk);
+                if (matchFromMerk) {
+                    const modelAsli = merk;
+                    merk = matchFromMerk.merk;
+                    if (!tipe || KATEGORI_JENIS_KENDARAAN_RE.test(tipe)) {
+                        tipe = modelAsli;
+                    } else if (!tipe.includes(modelAsli)) {
+                        tipe = `${modelAsli} (${tipe})`;
+                    }
+                }
+            }
+
+            // 3. Jika kolom MEREK kosong / kategori umum, deteksi otomatis dari kolom TYPE
+            if ((!merk || KATEGORI_JENIS_KENDARAAN_RE.test(merk)) && tipe) {
+                if (BRAND_KENDARAAN_SET.has(cleanBrandKey(tipe))) {
+                    merk = tipe;
+                    tipe = '';
+                } else {
+                    const matchFromTipe = cariKatalogModel(tipe);
+                    if (matchFromTipe) {
+                        merk = matchFromTipe.merk;
+                    } else {
+                        for (const brandName of BRAND_KENDARAAN_SET) {
+                            if (brandName.length < 3) continue;
+                            const reBrand = new RegExp(`(?:^|[^A-Z0-9])${brandName}(?:$|[^A-Z0-9])`, 'i');
+                            if (reBrand.test(tipe)) {
+                                merk = brandName;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+
+            merk = normalisasiNamaMerek(merk);
+
+            // 4. Pengisian Otomatis Kolom APM Sesuai Pemegang Merek Resmi di Indonesia
+            if (!apm) {
+                const matchModel = cariKatalogModel(tipe) || cariKatalogModel(merk);
+                if (matchModel && (!merk || merk === matchModel.merk || (merk === 'MITSUBISHI' && matchModel.merk === 'MITSUBISHI FUSO'))) {
+                    if (matchModel.merk === 'MITSUBISHI FUSO') {
+                        merk = 'MITSUBISHI FUSO';
+                    }
+                    apm = matchModel.apm;
+                } else if (merk) {
+                    const bKey = cleanBrandKey(merk);
+                    if (merk === 'HONDA') {
+                        const ccNum = parseInt(String(isiSilinderRaw || '').replace(/[^0-9]/g, ''), 10);
+                        if (!isNaN(ccNum) && ccNum > 0 && ccNum <= 350) {
+                            apm = APM_BY_BRAND_INDONESIA['HONDA_MOTOR'];
+                        } else {
+                            apm = APM_BY_BRAND_INDONESIA['HONDA'];
+                        }
+                    } else if (APM_BY_BRAND_INDONESIA[merk]) {
+                        apm = APM_BY_BRAND_INDONESIA[merk];
+                    } else if (APM_BY_BRAND_INDONESIA[bKey]) {
+                        apm = APM_BY_BRAND_INDONESIA[bKey];
+                    }
+                }
+            }
+
+            return { merk, tipe, apm };
+        }
+
         // =========================================================================
-        // 💾 ENGINE PENYIMPANAN PERMANEN OFFLINE (INDEXEDDB) -- ANTI-HILANG SAAT KELUAR/MASUK
+        // 💾 ENGINE PENYIMPANAN PERMANEN OFFLINE (INDEXEDDB) — ANTI-HILANG SAAT KELUAR/MASUK
         // =========================================================================
         const IDB_NAME = 'DataNopolEkstraktorDB_v1';
         const IDB_STORE = 'kendaraan_tersimpan';
@@ -788,7 +1029,7 @@
             { key: "warna_kendaraan", label: "Warna Kendaraan" },
             { key: "warna_tnkb", label: "Warna TNKB" },
             { key: "bbm", label: "Bahan Bakar (BBM)" },
-            { key: "apm", label: "APM" },
+            { key: "apm", label: "APM (Pemegang Merek)" },
             { key: "no_rangka", label: "No Rangka (VIN)" },
             { key: "no_mesin", label: "No Mesin" },
             { key: "no_bpkb", label: "No BPKB" },
@@ -847,7 +1088,7 @@
             "tanggal_faktur": "2020-05-10",
             "tanggal_stnk": "2020-06-01",
             "tanggal_daftar": "2020-06-12",
-            "apm": "TOYOTA ASTRA MOTOR"
+            "apm": "PT TOYOTA ASTRA MOTOR"
           }
         ];
 
@@ -1275,7 +1516,7 @@
             return "";
         }
 
-        // FORMATTER STRIKS: 23 FIELD STANDAR + KUNCI 'nopol' TANPA SPASI + AUTO-KOREKSI MEREK/TYPE
+        // FORMATTER STRIKS: 23 FIELD STANDAR + KUNCI 'nopol' TANPA SPASI + AUTO-DETEKSI MEREK/TIPE/APM
         function bersihkanNoHp(rawHp) {
             if (!rawHp) return "";
             const str = String(rawHp).trim().toUpperCase();
@@ -1337,15 +1578,11 @@
                 no_hp = "";
             }
 
-            // AUTO-KOREKSI JIKA KOLOM MEREK & TYPE TERTUKAR DI FILE EXCEL (misal MEREK berisi "FORTUNER...", TYPE berisi "TOYOTA")
-            const cleanBrandCheck = (val) => String(val || '').replace(/[^a-zA-Z]/g, '').toUpperCase();
-            const isMerkBrand = BRAND_KENDARAAN_SET.has(cleanBrandCheck(merk));
-            const isTipeBrand = BRAND_KENDARAAN_SET.has(cleanBrandCheck(tipe));
-            if (isTipeBrand && !isMerkBrand && merk) {
-                const tempMerk = merk;
-                merk = tipe;
-                tipe = tempMerk;
-            }
+            // AUTO-DETEKSI MEREK, TIPE & APM PEMEGANG MEREK DI INDONESIA
+            const hasilDeteksi = deteksiMerekTipeDanApm(merk, tipe, apm, isi_silinder);
+            merk = hasilDeteksi.merk;
+            tipe = hasilDeteksi.tipe;
+            apm = hasilDeteksi.apm;
 
             const toUpper = (val) => val ? String(val).trim().toUpperCase() : "";
             const toUpperClean = (val) => val ? String(val).replace(/\s+/g, '').toUpperCase() : "";
@@ -1408,7 +1645,7 @@
         }
 
         // =========================================================================
-        // 🧠 PEMETAAN HEADER + DETEKSI PINTAR ISI KOLOM EXCEL (ANTI TERTUKAR NAMA PEMILIK)
+        // 🧠 PEMETAAN HEADER LENGKAP (EXACT + PARTIAL KEYWORD) + DETEKSI ISI KOLOM EXCEL
         // =========================================================================
         const HEADER_DIABAIKAN_RE = /^(no|nomor|urut|sumber\s*pendanaan|pendanaan|leasing|finance|multifinance|funder|cabang|branch|area|wilayah|region|collector|matel|pic|surveyor|status|keterangan|ket|catatan|remark|remarks|note|notes|overdue|ovd|dpd|angsuran|tenor|otr|pokok|hutang|saldo|os|outstanding)$/i;
         const CORPORATE_LEASING_RE = /\b(PT\.?|CV\.?|TBK|FINANCE|LEASING|MULTIFINANCE|BANK|ADIRA|FIF|BCA|MANDIRI|BAF|WOM|OTO|ACC|CLIPAN|CIMB|BRI|BNI|BSI|MEGA|MANDALA|BFI|NSC|INDO\s*MOBIL|SUMMIT|VERENA|BUANA|SINARMAS|MAYBANK|DANAMON|PERMATA|PANIN)\b/i;
@@ -1421,6 +1658,11 @@
             const clean = raw.toLowerCase().replace(/[^a-z0-9]/g, '');
             if (!clean) return null;
 
+            // Abaikan kolom nama non-pemilik (misal nama leasing, nama cabang, nama bank, nama collector)
+            if (/nama(perusahaan|leasing|finance|cabang|branch|bank|collector|matel|surveyor|pic|dealer|showroom|toko)/.test(clean)) {
+                return '__IGNORE__';
+            }
+
             const exactMap = {
                 platnomor: 'plat_nomor', nopol: 'plat_nomor', nomorpolisi: 'plat_nomor', nopolisi: 'plat_nomor',
                 noplat: 'plat_nomor', plat: 'plat_nomor', licenseplate: 'plat_nomor',
@@ -1431,10 +1673,10 @@
                 namastnk: 'nama_pemilik', namabpkb: 'nama_pemilik',
                 noktp: 'no_ktp', ktp: 'no_ktp', nik: 'no_ktp', nikktp: 'no_ktp', nonik: 'no_ktp', noidentitas: 'no_ktp', idnumber: 'no_ktp',
                 email: 'email', alamatemail: 'email',
-                nohp: 'no_hp', hp: 'no_hp', mssdn: 'no_hp', msisdn: 'no_hp', notelepon: 'no_hp',
-                handphone: 'no_hp', nohandphone: 'no_hp', telepon: 'no_hp', notelp: 'no_hp',
+                nohp: 'no_hp', hp: 'no_hp', mssdn: 'no_hp', msisdn: 'no_hp', notelepon: 'no_hp', notelpon: 'no_hp',
+                handphone: 'no_hp', nohandphone: 'no_hp', telepon: 'no_hp', telpon: 'no_hp', notelp: 'no_hp',
                 phone: 'no_hp', mobile: 'no_hp', nowa: 'no_hp', wa: 'no_hp', whatsapp: 'no_hp', telp: 'no_hp', nokontak: 'no_hp',
-                pekerjaan: 'pekerjaan', job: 'pekerjaan', occupation: 'pekerjaan', profesi: 'pekerjaan', bidangpekerjaan: 'pekerjaan',
+                pekerjaan: 'pekerjaan', job: 'pekerjaan', occupation: 'pekerjaan', profesi: 'pekerjaan', bidangpekerjaan: 'pekerjaan', jenispekerjaan: 'pekerjaan',
                 alamat: 'alamat', address: 'alamat', domisili: 'alamat', alamatdebitur: 'alamat', alamatnasabah: 'alamat',
                 alamatktp: 'alamat', alamatlengkap: 'alamat', alamatpemilik: 'alamat',
                 merk: 'merk', merek: 'merk', brand: 'merk', make: 'merk', merkkendaraan: 'merk', merekkendaraan: 'merk',
@@ -1452,11 +1694,45 @@
                 tanggalfaktur: 'tanggal_faktur', tglfaktur: 'tanggal_faktur',
                 tanggalstnk: 'tanggal_stnk', tglstnk: 'tanggal_stnk', masaberlakustnk: 'tanggal_stnk',
                 tanggaldaftar: 'tanggal_daftar', tgldaftar: 'tanggal_daftar', tglpendaftaran: 'tanggal_daftar', tanggalpendaftaran: 'tanggal_daftar',
-                tglregistrasi: 'tanggal_daftar', tglgolive: 'tanggal_daftar', tglkontrak: 'tanggal_daftar', tanggalkontrak: 'tanggal_daftar',
+                tglregistrasi: 'tanggal_daftar', tanggalregistrasi: 'tanggal_daftar', tglgolive: 'tanggal_daftar', tglkontrak: 'tanggal_daftar', tanggalkontrak: 'tanggal_daftar',
                 apm: 'apm', atpm: 'apm'
             };
 
-            return exactMap[clean] || null;
+            if (exactMap[clean]) return exactMap[clean];
+
+            const partialRules = [
+                { field: 'tanggal_faktur', keys: ['tglfaktur', 'tanggalfaktur', 'invoicedate'] },
+                { field: 'tanggal_stnk', keys: ['tglstnk', 'tanggalstnk', 'berlakustnk', 'stnkdate'] },
+                { field: 'tanggal_daftar', keys: ['tgldaftar', 'tanggaldaftar', 'tglregistrasi', 'tanggalregistrasi', 'tglpendaftaran', 'tanggalpendaftaran', 'golive', 'tglkontrak', 'tanggalkontrak'] },
+                { field: 'warna_tnkb', keys: ['warnatnkb', 'warnaplat', 'tnkb'] },
+                { field: 'no_bpkb', keys: ['bpkb'] },
+                { field: 'no_stnk', keys: ['stnk'] },
+                { field: 'no_faktur', keys: ['faktur', 'invoice'] },
+                { field: 'no_rangka', keys: ['rangka', 'noka', 'chassis', 'frame'] },
+                { field: 'no_mesin', keys: ['mesin', 'nosin', 'engine'] },
+                { field: 'plat_nomor', keys: ['nopol', 'plat', 'polisi', 'license'] },
+                { field: 'no_ktp', keys: ['ktp', 'nik', 'identitas'] },
+                { field: 'no_hp', keys: ['nohp', 'telp', 'telepon', 'telpon', 'handphone', 'phone', 'mobile', 'whatsapp', 'nowa', 'msisdn', 'mssdn', 'kontak'] },
+                { field: 'email', keys: ['email', 'mail'] },
+                { field: 'pekerjaan', keys: ['pekerjaan', 'profesi', 'occupation', 'job'] },
+                { field: 'alamat', keys: ['alamat', 'address', 'domisili'] },
+                { field: 'isi_silinder', keys: ['silinder', 'cylinder', 'kapasitas', 'isicc', 'cckendaraan'] },
+                { field: 'bbm', keys: ['bbm', 'bahanbakar', 'fuel'] },
+                { field: 'warna_kendaraan', keys: ['warna', 'color', 'colour'] },
+                { field: 'tahun', keys: ['tahun', 'year'] },
+                { field: 'merk', keys: ['merk', 'merek', 'brand'] },
+                { field: 'tipe', keys: ['tipe', 'type', 'model'] },
+                { field: 'apm', keys: ['apm', 'atpm', 'agenpemegang'] },
+                { field: 'nama_pemilik', keys: ['namapemilik', 'namanasabah', 'namadebitur', 'namacustomer', 'pemilik', 'debitur', 'nasabah', 'owner'] }
+            ];
+
+            for (const rule of partialRules) {
+                if (rule.keys.some(k => clean.includes(k))) {
+                    return rule.field;
+                }
+            }
+
+            return null;
         }
 
         const WARNA_KEYWORDS_RE = /\b(HITAM|PUTIH|SILVER|ABU|MERAH|BIRU|KUNING|COKLAT|HIJAU|ORANYE|ORANGE|UNGU|GOLD|GREY|GRAY|BLACK|WHITE|METALIK|METALLIC|MUTIARA|MIKA|BRONZE|MAROON|CREAM)\b/i;
@@ -1493,47 +1769,36 @@
                     const up = raw.toUpperCase();
                     const compact = up.replace(/\s+/g, '');
 
-                    // 1. Plat Nomor Indonesia (misal BK 1567 AFL, BL1503AAM, B 1867 KBK)
                     if (/^[A-Z]{1,2}\s*\d{1,4}\s*[A-Z]{1,3}$/.test(up) && compact.length >= 4 && compact.length <= 10) {
                         sc.plat_nomor += 5;
                     }
-                    // 2. Tahun (1990 - 2030)
                     else if (/^(199\d|20[0-3]\d)$/.test(compact)) {
                         sc.tahun += 5;
                     }
-                    // 3. NIK / No KTP (16 digit)
                     else if (/^\d{16}$/.test(compact)) {
                         sc.no_ktp += 5;
                     }
-                    // 4. No HP (08... atau 628...)
                     else if (/^(\+?62|0)8\d{7,12}$/.test(compact.replace(/[-()]/g, ''))) {
                         sc.no_hp += 5;
                     }
-                    // 5. Merek Pabrikan (TOYOTA, HONDA, SUZUKI, dll.)
                     else if (BRAND_KENDARAAN_SET.has(up.replace(/[^A-Z]/g, ''))) {
                         sc.merk += 5;
                     }
-                    // 6. No Rangka / VIN (17 karakter alfanumerik)
                     else if (/^[A-HJ-NPR-Z0-9]{17}$/.test(compact) && /[A-Z]/.test(compact) && /\d/.test(compact)) {
                         sc.no_rangka += 6;
                     }
-                    // 7. No Mesin (7-15 karakter alfanumerik rapat kombinasi huruf + angka)
                     else if (/^[A-Z0-9-]{7,15}$/.test(up) && /[A-Z]/.test(up) && /\d/.test(up)) {
                         sc.no_mesin += 4;
                     }
-                    // 8. Warna Kendaraan
                     else if (WARNA_KEYWORDS_RE.test(up) && up.length <= 35) {
                         sc.warna_kendaraan += 4;
                     }
-                    // 9. Tipe / Model Kendaraan
                     else if (TIPE_MODEL_RE.test(up) || (/[A-Z]/.test(up) && /\d/.test(up) && up.includes(' '))) {
                         sc.tipe += 4;
                     }
-                    // 10. Alamat
                     else if (ALAMAT_KEYWORDS_RE.test(up) || up.length > 45) {
                         sc.alamat += 3;
                     }
-                    // 11. Nama Pemilik (Kecualikan nama perusahaan leasing/finance)
                     else if (/^[A-Z\s.,'`()/&-]{3,55}$/.test(up) && !/\d/.test(up)) {
                         if (CORPORATE_LEASING_RE.test(up)) {
                             sc.nama_pemilik -= 4;
@@ -1604,7 +1869,6 @@
                     }
                 }
 
-                // Cari baris judul terbaik berdasarkan jumlah kolom kendaraan resmi yang dikenali
                 let headerRowIdx = 0;
                 let maxHeaderMatches = 0;
 
@@ -1628,7 +1892,6 @@
                     String((rows[headerRowIdx] && rows[headerRowIdx][idx]) || '').trim()
                 );
 
-                // Kunci kolom yang judulnya sudah jelas dikenali (termasuk 'Name' -> 'nama_pemilik' & 'Sumber Pendanaan' -> '__IGNORE__')
                 const lockedColMap = {};
                 const preUsedRoles = new Set();
 
@@ -1647,10 +1910,21 @@
                 const startDataRow = maxHeaderMatches >= 1 ? headerRowIdx + 1 : 0;
                 const finalColMap = deteksiPeranKolomDariIsi(rows, startDataRow, maxCols, lockedColMap, preUsedRoles);
 
-                const activeMappingDesc = Object.entries(finalColMap)
-                    .filter(([, role]) => role && role !== '__IGNORE__')
-                    .map(([colIdx, role]) => `Kolom ${Number(colIdx) + 1}→${role}`);
+                const activeMappingDesc = [];
+                const skippedHeadersDesc = [];
+                for (let c = 0; c < maxCols; c++) {
+                    const role = finalColMap[c];
+                    const hLabel = rawHeaders[c] ? ` "${rawHeaders[c]}"` : '';
+                    if (role && role !== '__IGNORE__') {
+                        activeMappingDesc.push(`Kolom ${c + 1}${hLabel}→${role}`);
+                    } else if (rawHeaders[c] && role !== '__IGNORE__') {
+                        skippedHeadersDesc.push(`Kolom ${c + 1} ("${rawHeaders[c]}")`);
+                    }
+                }
                 log(`📊 Pemetaan Kolom Sheet "${sheetName}": [${activeMappingDesc.join(', ')}]`, "info");
+                if (skippedHeadersDesc.length > 0) {
+                    log(`ℹ️ Kolom tambahan tidak terpetakan: [${skippedHeadersDesc.join(', ')}]`, "warn");
+                }
 
                 const totalBaris = rows.length;
 
@@ -1757,7 +2031,7 @@
                 return;
             }
 
-            log("⚡ Memulai pengolahan berkas secara kolektif...", "info");
+            log("⚡ Memulai pengolahan berkas & auto-deteksi Merek/APM Indonesia...", "info");
             updateProgressStatus("Memulai pemrosesan...", 5);
             
             const dataBaru = [];
@@ -1905,7 +2179,7 @@
 
             log(`🎉 SELESAI & TERSIMPAN PERMANEN! Total ${dataGabungan.length.toLocaleString('id-ID')} kendaraan aman di memori aplikasi.`, "success");
             if (!silentScroll) {
-                showToast(`Selesai! ${dataGabungan.length.toLocaleString('id-ID')} data tersimpan permanen & siap diedit kapan saja`, "success", "Tersimpan Permanen");
+                showToast(`Selesai! ${dataGabungan.length.toLocaleString('id-ID')} data tersimpan permanen & APM otomatis terisi`, "success", "Tersimpan Permanen");
                 document.getElementById('hasilSection').scrollIntoView({ behavior: 'smooth' });
             }
         }
@@ -2028,7 +2302,7 @@
                 if (sourceFilter !== 'ALL' && itemSource !== sourceFilter) continue;
 
                 if (query) {
-                    const hay = `${item.nopol} ${item.plat_nomor} ${item.nama_pemilik} ${item.no_rangka} ${item.no_mesin} ${item.no_ktp} ${item.no_hp} ${item.merk} ${item.tipe}`;
+                    const hay = `${item.nopol} ${item.plat_nomor} ${item.nama_pemilik} ${item.no_rangka} ${item.no_mesin} ${item.no_ktp} ${item.no_hp} ${item.merk} ${item.tipe} ${item.apm}`;
                     if (!hay.includes(query)) continue;
                 }
                 matchedIndices.push(i);
@@ -2101,6 +2375,7 @@
                         <td class="p-3">
                             <div class="font-semibold text-slate-200">${escapeHtml(item.merk || '-')} ${escapeHtml(item.tipe || '')}</div>
                             <div class="text-[11px] text-slate-400">${escapeHtml(item.tahun || '-')} • ${escapeHtml(item.warna_kendaraan || '-')}</div>
+                            <div class="text-[10px] font-mono text-amber-300/90 mt-0.5">${escapeHtml(item.apm || '-')}</div>
                         </td>
                         <td class="p-3 font-mono text-[11px] text-slate-300">
                             <div>R: ${escapeHtml(item.no_rangka || '-')}</div>
@@ -2169,6 +2444,24 @@
             document.getElementById('editDataModal').classList.remove('hidden');
         }
 
+        function autoDeteksiMerkDanApmDiModal() {
+            const merkEl = document.getElementById('edit_field_merk');
+            const tipeEl = document.getElementById('edit_field_tipe');
+            const apmEl = document.getElementById('edit_field_apm');
+            const ccEl = document.getElementById('edit_field_isi_silinder');
+            if (!merkEl || !tipeEl || !apmEl) return;
+
+            const hasil = deteksiMerekTipeDanApm(merkEl.value, tipeEl.value, '', ccEl ? ccEl.value : '');
+            if (hasil.merk) merkEl.value = hasil.merk;
+            if (hasil.tipe) tipeEl.value = hasil.tipe;
+            if (hasil.apm) {
+                apmEl.value = hasil.apm;
+                showToast(`Terdeteksi: ${hasil.merk} (${hasil.apm})`, "success", "Auto-Deteksi APM");
+            } else {
+                showToast("Merek/Tipe belum terdaftar di katalog APM Indonesia. Silakan isi manual.", "warn");
+            }
+        }
+
         function tutupModalEdit() {
             editingDataIndex = -1;
             document.getElementById('editDataModal').classList.add('hidden');
@@ -2187,6 +2480,13 @@
                 const rawVal = document.getElementById(`edit_field_${f.key}`).value.trim();
                 updatedObj[f.key] = autoUpper ? rawVal.toUpperCase() : rawVal;
             });
+
+            // Jika APM dibiarkan kosong saat disimpan, otomatis isi dari Merek/Tipe
+            if (!updatedObj.apm) {
+                const det = deteksiMerekTipeDanApm(updatedObj.merk, updatedObj.tipe, '', updatedObj.isi_silinder);
+                if (!updatedObj.merk && det.merk) updatedObj.merk = det.merk;
+                if (det.apm) updatedObj.apm = det.apm;
+            }
 
             if (autoUpper) {
                 updatedObj.no_ktp = (updatedObj.no_ktp || '').replace(/\s+/g, '');
@@ -2411,7 +2711,7 @@
         function updateEstimasiUkuran() {
             if (dataGabungan.length === 0) return;
             const formatMode = document.getElementById('jsonFormatSelect').value;
-            const avgBytes = formatMode === 'compact' ? 460 : 840;
+            const avgBytes = formatMode === 'compact' ? 480 : 860;
             const estBytes = dataGabungan.length * avgBytes;
             document.getElementById('estimasiUkuranText').innerText = `Estimasi Ukuran: ~${formatUkuran(estBytes)}`;
         }
