@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="google" content="notranslate">
-    <title>Data Kendaraan -- Impor, Penyimpanan Permanen & Sync Firebase (DATA NOPOL)</title>
+    <title>Data Kendaraan -- Impor, Penyimpanan Permanen & Auto-Sync Firebase (DATA NOPOL)</title>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -115,11 +115,11 @@
         <!-- Header -->
         <header class="bg-[#1e293b] border border-[#334155] rounded-2xl p-6 text-center shadow-xl">
             <div class="text-4xl mb-2">🚗</div>
-            <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-wide">Data Kendaraan -- Impor, Simpan Permanen & Sync</h1>
-            <p class="text-xs sm:text-sm text-slate-400 mt-1">Impor XLSX, CSV, PDF & JPG → Auto-Deteksi Merek & APM Indonesia → Edit & Sync <span class="text-emerald-400 font-mono font-bold">pencarian</span></p>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-wide">Data Kendaraan -- Impor, Simpan Permanen & Auto-Sync</h1>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">Impor XLSX, CSV, PDF & JPG → Auto-Deteksi Merek & APM Indonesia → Auto-Sync <span class="text-emerald-400 font-mono font-bold">pencarian</span></p>
         </header>
 
-        <!-- 🔥 PENGATURAN FIREBASE -->
+        <!-- 🔥 PENGATURAN FIREBASE & AUTO-SYNC -->
         <div class="bg-amber-950/40 border border-amber-500/30 rounded-2xl p-4 text-xs shadow-lg space-y-3">
             <div class="flex items-center justify-between border-b border-amber-500/20 pb-2">
                 <p class="text-amber-400 font-bold flex items-center gap-1.5 text-sm">
@@ -147,6 +147,20 @@
                     <label class="text-[10px] text-amber-300 font-mono">App ID:</label>
                     <input type="text" id="fbAppId" placeholder="1:12345678:web:abcdef" class="w-full bg-[#0f172a] border border-[#334155] text-white p-2 rounded-xl text-xs font-mono focus:border-amber-500 focus:outline-none">
                 </div>
+            </div>
+
+            <!-- Saklar Auto-Sync Otomatis -->
+            <div class="bg-[#0f172a]/90 border border-amber-500/30 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+                <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                    <input type="checkbox" id="autoSyncCheckbox" checked onchange="toggleAutoSyncSetting(this.checked)" class="w-4 h-4 rounded accent-amber-500 cursor-pointer">
+                    <div>
+                        <span class="text-xs font-bold text-amber-300 block">⚡ Auto-Sync Otomatis Setelah Selesai Ekstrak</span>
+                        <span class="text-[10px] text-slate-400">Begitu berkas selesai diekstrak, data baru otomatis dikirim ke Firebase tanpa perlu tekan tombol Sync manual (hemat kuota: hanya kirim data baru).</span>
+                    </div>
+                </label>
+                <span id="autoSyncBadge" class="text-[10px] font-mono font-bold bg-emerald-950 text-emerald-300 border border-emerald-700 px-2.5 py-1 rounded-lg">
+                    AUTO-SYNC: AKTIF
+                </span>
             </div>
 
             <div class="flex flex-wrap gap-2 pt-1">
@@ -239,7 +253,7 @@
             <p class="text-xs sm:text-sm text-slate-400 mt-1">
                 Format Didukung: <span class="text-emerald-400 font-semibold">.XLSX, .XLS, .CSV, .PDF, .JPG, .PNG</span>
             </p>
-            <p class="text-[11px] text-slate-500 mt-2">Otomatis mengenali Merek, Tipe & APM Resmi Indonesia • Tersimpan permanen di aplikasi</p>
+            <p class="text-[11px] text-slate-500 mt-2">Otomatis mengenali Merek, Tipe & APM Resmi Indonesia • Tersimpan permanen & Auto-Sync ke Firebase</p>
             <input type="file" id="fileInput" accept=".xlsx,.xls,.csv,.pdf,.jpg,.jpeg,.png,.webp" class="hidden" multiple>
         </div>
 
@@ -264,7 +278,7 @@
             </div>
             <div id="fileList" class="text-xs text-slate-300 space-y-2 max-h-48 overflow-y-auto pr-1"></div>
             <button onclick="prosesSemuaFile()" class="w-full bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white py-3 rounded-xl font-bold text-sm transition-all shadow-lg shadow-emerald-900/30 flex items-center justify-center gap-2">
-                <span>⚡</span> Ekstrak, Simpan Permanen & Gabungkan Berkas
+                <span>⚡</span> Ekstrak, Simpan Permanen & Auto-Sync Berkas
             </button>
         </div>
 
@@ -277,7 +291,7 @@
                 <button onclick="clearLog()" class="text-[10px] text-slate-500 hover:text-slate-300">Bersihkan Log</button>
             </div>
             <div id="logConsole" class="space-y-1 max-h-44 overflow-y-auto font-mono text-[11px] leading-relaxed">
-                <p class="log-info">[System] Menginisialisasi penyimpanan permanen aplikasi (IndexedDB) & Katalog APM Indonesia...</p>
+                <p class="log-info">[System] Menginisialisasi penyimpanan permanen aplikasi (IndexedDB), Katalog APM Indonesia & Auto-Sync...</p>
             </div>
         </div>
 
@@ -287,7 +301,7 @@
                 <h3 class="text-base font-extrabold text-white flex items-center gap-2">
                     <span>✅</span> Ringkasan Data Kendaraan Tersimpan
                 </h3>
-                <span class="text-xs text-emerald-400 bg-emerald-950/60 border border-emerald-800/60 px-3 py-1 rounded-full font-semibold">Tersimpan Permanen</span>
+                <span id="syncSummaryBadge" class="text-xs text-emerald-400 bg-emerald-950/60 border border-emerald-800/60 px-3 py-1 rounded-full font-semibold">Tersimpan Permanen</span>
             </div>
             
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-center text-sm">
@@ -317,7 +331,7 @@
                     <div>
                         <label class="block text-[11px] text-slate-400 mb-1">Format Output JSON:</label>
                         <select id="jsonFormatSelect" onchange="perbaruiPreviewDanEstimasi()" class="w-full bg-[#1e293b] border border-slate-600 text-white p-2.5 rounded-xl text-xs focus:outline-none focus:border-emerald-500">
-                            <option value="compact" selected>⚡ Compact Array JSON (Standar API / Upload Hosting)</option>
+                            <option value="compact" selected>⚡ Compact Array JSON (Standar API / Upload GitHub)</option>
                             <option value="pretty">📄 Pretty Array JSON (Rapi 2 Spasi)</option>
                             <option value="offline_db">📱 Format Object OFFLINE_SAMSAT_DATABASE (Tempel HTML)</option>
                         </select>
@@ -335,8 +349,8 @@
 
             <!-- Action Buttons: Firebase Sync & JSON Download (Single Stream + Batch ZIP) -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-                <button onclick="syncKeFirebaseCloud()" class="w-full bg-amber-600 hover:bg-amber-500 active:bg-amber-700 text-white py-3.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition-all shadow-xl shadow-amber-900/40 flex items-center justify-center gap-2">
-                    <span>🔥</span> SYNC FIREBASE CLOUD
+                <button id="btnManualSync" onclick="syncKeFirebaseCloud(false)" class="w-full bg-amber-600 hover:bg-amber-500 active:bg-amber-700 text-white py-3.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition-all shadow-xl shadow-amber-900/40 flex items-center justify-center gap-2">
+                    <span>🔥</span> <span id="btnManualSyncText">SYNC FIREBASE CLOUD</span>
                 </button>
                 <button id="btnDownloadSingle" onclick="unduhHasilJSON()" class="w-full bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white py-3.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition-all shadow-xl shadow-emerald-900/40 flex items-center justify-center gap-2">
                     <span>📥</span> UNDUH JSON UTUH (100% LENGKAP)
@@ -518,7 +532,7 @@
         </div>
     </div>
 
-    <!-- MODAL 2: KONFIRMASI HAPUS PERMANEN (APLIKASI & FIREBASE) -->
+    <!-- MODAL 2: KONFIRMASI HAPUS PERMANEN (APLIKASI + FIREBASE) -->
     <div id="deleteConfirmModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-[#1e293b] border border-rose-500/50 rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl">
             <div class="flex items-start gap-3">
@@ -559,6 +573,7 @@
         let fileTerpilih = [];
         let sedangDownload = false;
         let lastBlobUrl = null;
+        let autoSyncEnabled = true;
 
         // State Inspektor, Editor & Penghapus Data
         let currentPage = 1;
@@ -739,14 +754,12 @@
             const isMerkBrand = BRAND_KENDARAAN_SET.has(cleanBrandKey(merk));
             const isTipeBrand = BRAND_KENDARAAN_SET.has(cleanBrandKey(tipe));
 
-            // 1. Jika posisi MEREK dan TYPE tertukar (misal MEREK="BRIO SATYA...", TYPE="HONDA")
             if (isTipeBrand && !isMerkBrand && merk) {
                 const tmp = merk;
                 merk = tipe;
                 tipe = tmp;
             }
 
-            // 2. Jika kolom MEREK berisi model kendaraan (misal MEREK="SCOOPY SPORTY", TYPE="SCOOTERMATIC" atau TYPE kosong)
             if (!BRAND_KENDARAAN_SET.has(cleanBrandKey(merk)) && merk) {
                 const matchFromMerk = cariKatalogModel(merk);
                 if (matchFromMerk) {
@@ -760,7 +773,6 @@
                 }
             }
 
-            // 3. Jika kolom MEREK kosong / kategori umum, deteksi otomatis dari kolom TYPE
             if ((!merk || KATEGORI_JENIS_KENDARAAN_RE.test(merk)) && tipe) {
                 if (BRAND_KENDARAAN_SET.has(cleanBrandKey(tipe))) {
                     merk = tipe;
@@ -784,7 +796,6 @@
 
             merk = normalisasiNamaMerek(merk);
 
-            // 4. Pengisian Otomatis Kolom APM Sesuai Pemegang Merek Resmi di Indonesia
             if (!apm) {
                 const matchModel = cariKatalogModel(tipe) || cariKatalogModel(merk);
                 if (matchModel && (!merk || merk === matchModel.merk || (merk === 'MITSUBISHI' && matchModel.merk === 'MITSUBISHI FUSO'))) {
@@ -1147,6 +1158,12 @@
             const savedUrl = localStorage.getItem('github_data_url');
             if (savedUrl) document.getElementById('githubDataUrl').value = savedUrl;
 
+            const savedAutoSync = localStorage.getItem('ekstraktor_auto_sync');
+            autoSyncEnabled = savedAutoSync === null ? true : savedAutoSync === 'true';
+            const autoSyncEl = document.getElementById('autoSyncCheckbox');
+            if (autoSyncEl) autoSyncEl.checked = autoSyncEnabled;
+            perbaruiBadgeAutoSync();
+
             const savedFb = localStorage.getItem('firebase_config_data');
             if (savedFb) {
                 try {
@@ -1157,6 +1174,27 @@
                     document.getElementById('fbAppId').value = cfg.appId || '';
                 } catch (e) {}
             }
+        }
+
+        function perbaruiBadgeAutoSync() {
+            const badge = document.getElementById('autoSyncBadge');
+            if (!badge) return;
+            if (autoSyncEnabled) {
+                badge.className = "text-[10px] font-mono font-bold bg-emerald-950 text-emerald-300 border border-emerald-700 px-2.5 py-1 rounded-lg";
+                badge.innerText = "AUTO-SYNC: AKTIF";
+            } else {
+                badge.className = "text-[10px] font-mono font-bold bg-slate-800 text-slate-400 border border-slate-700 px-2.5 py-1 rounded-lg";
+                badge.innerText = "AUTO-SYNC: MANUAL";
+            }
+        }
+
+        function toggleAutoSyncSetting(checked) {
+            autoSyncEnabled = Boolean(checked);
+            localStorage.setItem('ekstraktor_auto_sync', String(autoSyncEnabled));
+            perbaruiBadgeAutoSync();
+            log(autoSyncEnabled
+                ? "⚡ Mode Auto-Sync Otomatis DIAKTIFKAN (hasil ekstrak langsung dikirim ke Firebase)."
+                : "ℹ️ Mode Auto-Sync dimatikan (gunakan tombol SYNC FIREBASE CLOUD secara manual).", "info");
         }
 
         // INIT FIREBASE SYSTEM
@@ -1272,29 +1310,45 @@
             }
         }
 
-        // SYNC / UPLOAD HASIL EKSTRAKSI KE FIREBASE CLOUD (KOLEKSI 'pencarian' DATA NOPOL)
-        async function syncKeFirebaseCloud() {
+        // SYNC / UPLOAD HASIL EKSTRAKSI KE FIREBASE CLOUD (SMART DELTA SYNC HEMAT KUOTA)
+        async function syncKeFirebaseCloud(isAutoMode = false) {
             if (!fbDb || !fbUser) {
-                showToast("Firebase belum terhubung! Masukkan config Firebase dulu.", "warn");
+                if (!isAutoMode) {
+                    showToast("Firebase belum terhubung! Masukkan config Firebase dulu.", "warn");
+                } else {
+                    log("⚠️ Auto-Sync ditunda: Firebase belum terhubung. Data tetap aman tersimpan di memori aplikasi.", "warn");
+                }
                 return;
             }
 
             if (dataGabungan.length === 0) {
-                showToast("Belum ada data untuk di-sync!", "warn");
+                if (!isAutoMode) showToast("Belum ada data untuk di-sync!", "warn");
                 return;
             }
 
-            log(`🔥 Memulai Sync ${dataGabungan.length.toLocaleString('id-ID')} data ke koleksi '${KOLEKSI_DATA_NOPOL}' Firebase Cloud...`, "info");
-            updateProgressStatus("Menyiapkan Sync Firebase...", 0);
+            // Prioritaskan data yang belum ter-sync agar tidak memboroskan kuota Write Firebase
+            const unsyncedItems = dataGabungan.filter(item => !item._syncedFirebase);
+            const targetList = unsyncedItems.length > 0 ? unsyncedItems : (isAutoMode ? [] : dataGabungan);
+
+            if (targetList.length === 0) {
+                if (!isAutoMode) {
+                    showToast("Semua data sudah tersinkron di Firebase Cloud!", "success");
+                }
+                return;
+            }
+
+            const modeLabel = isAutoMode ? "⚡ AUTO-SYNC" : "🔥 SYNC";
+            log(`${modeLabel}: Mengirim ${targetList.toLocaleString('id-ID')} data ke koleksi '${KOLEKSI_DATA_NOPOL}' Firebase Cloud...`, "info");
+            updateProgressStatus(`${modeLabel} ke Firebase (0%)...`, 0);
 
             const { doc, writeBatch } = window.FB_SDK;
-            const totalData = dataGabungan.length;
+            const totalData = targetList.length;
             const chunkSize = 400;
             let processed = 0;
 
             try {
                 for (let i = 0; i < totalData; i += chunkSize) {
-                    const chunk = dataGabungan.slice(i, i + chunkSize);
+                    const chunk = targetList.slice(i, i + chunkSize);
                     const batch = writeBatch(fbDb);
 
                     chunk.forEach(item => {
@@ -1317,20 +1371,21 @@
                     processed += chunk.length;
                     const percent = Math.round((processed / totalData) * 100);
 
-                    updateProgressStatus(`Syncing ke Firebase: ${processed.toLocaleString('id-ID')} / ${totalData.toLocaleString('id-ID')} (${percent}%)`, percent);
+                    updateProgressStatus(`${modeLabel} Firebase: ${processed.toLocaleString('id-ID')} / ${totalData.toLocaleString('id-ID')} (${percent}%)`, percent);
                     log(`☁️ Batch terunggah ke '${KOLEKSI_DATA_NOPOL}': ${processed.toLocaleString('id-ID')} / ${totalData.toLocaleString('id-ID')}`, "info");
                     await new Promise(r => setTimeout(r, 50));
                 }
 
                 await simpanSemuaKePenyimpananLokal(dataGabungan);
                 hideProgress();
+                perbaruiStatusTombolSync();
                 renderTabelManager();
-                log(`🎉 SYNC FIREBASE SUKSES! ${dataGabungan.length.toLocaleString('id-ID')} data langsung siap dicari di aplikasi DATA NOPOL!`, "success");
-                showToast(`Sukses Sync ${dataGabungan.length.toLocaleString('id-ID')} data ke DATA NOPOL!`, "success", "Sync Berhasil");
+                log(`🎉 ${modeLabel} FIREBASE SUKSES! ${totalData.toLocaleString('id-ID')} data langsung siap dicari di aplikasi DATA NOPOL!`, "success");
+                showToast(`Sukses ${isAutoMode ? 'Auto-Sync' : 'Sync'} ${totalData.toLocaleString('id-ID')} data ke DATA NOPOL!`, "success", "Sync Berhasil");
 
             } catch (err) {
                 hideProgress();
-                log(`❌ Gagal Sync Firebase: ${err.message}`, "error");
+                log(`❌ Gagal Sync Firebase: ${err.message} (Data tetap aman di memori HP)`, "error");
                 showToast(`Gagal Sync Firebase: ${err.message}`, "error");
             }
         }
@@ -1564,7 +1619,6 @@
 
             no_hp = bersihkanNoHp(no_hp);
 
-            // SMART AUTO-CORRECT SANITIZATION
             const isHpOnlyNumbers = /^[0-9+()\s/-]{7,35}$/.test(no_hp);
             const isTipePhone = /^[0-9+()\s/-]{7,35}$/.test(tipe);
 
@@ -1578,7 +1632,6 @@
                 no_hp = "";
             }
 
-            // AUTO-DETEKSI MEREK, TIPE & APM PEMEGANG MEREK DI INDONESIA
             const hasilDeteksi = deteksiMerekTipeDanApm(merk, tipe, apm, isi_silinder);
             merk = hasilDeteksi.merk;
             tipe = hasilDeteksi.tipe;
@@ -1658,7 +1711,6 @@
             const clean = raw.toLowerCase().replace(/[^a-z0-9]/g, '');
             if (!clean) return null;
 
-            // Abaikan kolom nama non-pemilik (misal nama leasing, nama cabang, nama bank, nama collector)
             if (/nama(perusahaan|leasing|finance|cabang|branch|bank|collector|matel|surveyor|pic|dealer|showroom|toko)/.test(clean)) {
                 return '__IGNORE__';
             }
@@ -1839,7 +1891,7 @@
             return assignedRoleByCol;
         }
 
-        // PARSER 1: EXCEL / CSV (Mengunci header yang dikenali & mendeteksi sisa kolom secara akurat)
+        // PARSER 1: EXCEL / CSV
         async function bacaExcelAtauCsv(file) {
             log(`📖 Membaca file (${formatUkuran(file.size)}): ${file.name}...`, "info");
             
@@ -2024,7 +2076,7 @@
             document.getElementById('progressSection').classList.add('hidden');
         }
 
-        // PROSES SEMUA FILE BERKAS
+        // PROSES SEMUA FILE BERKAS + AUTO-SYNC OTOMATIS KE FIREBASE
         async function prosesSemuaFile() {
             if (fileTerpilih.length === 0) {
                 showToast("Belum ada berkas yang dipilih!", "warn");
@@ -2076,6 +2128,16 @@
 
             await gabungkanData(dataBaru);
             clearSelectedFiles();
+
+            // Jalankan Auto-Sync Otomatis ke Firebase jika saklar aktif & Firebase terhubung
+            if (autoSyncEnabled && dataGabungan.some(d => !d._syncedFirebase)) {
+                if (fbDb && fbUser) {
+                    await syncKeFirebaseCloud(true);
+                } else {
+                    log("ℹ️ Auto-Sync aktif, menunggu koneksi Firebase (data sudah aman tersimpan permanen di HP).", "warn");
+                }
+            }
+
             hideProgress();
         }
 
@@ -2141,7 +2203,7 @@
                     _uid: (existing && existing._uid) || k,
                     _fbDocId: (existing && existing._fbDocId) || buatDocIdFirebase(normNew),
                     _sourceFile: newItem._sourceFile || 'FILE EKSTRAKSI',
-                    _syncedFirebase: Boolean(newItem._syncedFirebase || (existing && existing._syncedFirebase)),
+                    _syncedFirebase: Boolean(newItem._syncedFirebase),
                     _importedAt: newItem._importedAt || Date.now()
                 });
                 mapData.set(k, normNew);
@@ -2230,10 +2292,32 @@
             document.getElementById('jsonPreviewText').value = buatPreviewSampleText(samplePreview, formatMode);
         }
 
+        function perbaruiStatusTombolSync() {
+            const btnText = document.getElementById('btnManualSyncText');
+            const summaryBadge = document.getElementById('syncSummaryBadge');
+            if (!btnText) return;
+
+            const unsyncedCount = dataGabungan.filter(d => !d._syncedFirebase).length;
+            if (unsyncedCount > 0) {
+                btnText.innerText = `SYNC FIREBASE (${unsyncedCount.toLocaleString('id-ID')} BARU)`;
+                if (summaryBadge) {
+                    summaryBadge.className = "text-xs text-amber-300 bg-amber-950/70 border border-amber-700/70 px-3 py-1 rounded-full font-semibold";
+                    summaryBadge.innerText = `${unsyncedCount.toLocaleString('id-ID')} Belum Sync Cloud`;
+                }
+            } else {
+                btnText.innerText = "SYNC FIREBASE CLOUD";
+                if (summaryBadge) {
+                    summaryBadge.className = "text-xs text-emerald-400 bg-emerald-950/60 border border-emerald-800/60 px-3 py-1 rounded-full font-semibold";
+                    summaryBadge.innerText = dataGabungan.length > 0 ? "100% Tersinkron Cloud" : "Tersimpan Permanen";
+                }
+            }
+        }
+
         function perbaruiTampilanHasilDanManager() {
             document.getElementById('jmlTotal').textContent = dataGabungan.length.toLocaleString('id-ID');
             document.getElementById('oldDataBadge').innerText = `${dataGabungan.length.toLocaleString('id-ID')} Data`;
             perbaruiPreviewDanEstimasi();
+            perbaruiStatusTombolSync();
 
             const savedFilesContainer = document.getElementById('savedFilesContainer');
             if (dataGabungan.length > 0) {
@@ -2481,7 +2565,6 @@
                 updatedObj[f.key] = autoUpper ? rawVal.toUpperCase() : rawVal;
             });
 
-            // Jika APM dibiarkan kosong saat disimpan, otomatis isi dari Merek/Tipe
             if (!updatedObj.apm) {
                 const det = deteksiMerekTipeDanApm(updatedObj.merk, updatedObj.tipe, '', updatedObj.isi_silinder);
                 if (!updatedObj.merk && det.merk) updatedObj.merk = det.merk;
@@ -2502,7 +2585,7 @@
                 _uid: newUid,
                 _fbDocId: newDocId,
                 _sourceFile: oldItem._sourceFile || 'EDITED',
-                _syncedFirebase: oldItem._syncedFirebase || false,
+                _syncedFirebase: false,
                 _importedAt: oldItem._importedAt || Date.now()
             });
 
